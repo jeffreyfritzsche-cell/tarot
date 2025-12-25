@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mystic Tarot - AI-Powered Readings</title>
+    <style>
+        :root {
+            --primary: #9333ea;
+            --secondary: #d4af37;
+            --dark-bg: #0f0a1a;
+            --card-bg: #1a1429;
+            --border: #3d2a5c;
+            --text-light: #e4d5f7;
+            --text-muted: #a78bcc;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1a0f2e 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+            border-bottom: 2px solid var(--border);
+        }
+
+        h1 {
+            font-size: 3em;
+            color: var(--secondary);
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .tagline {
+            color: var(--text-muted);
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .usage-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            background: rgba(147, 51, 234, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95em;
+        }
+
+        .stat-value {
+            color: var(--secondary);
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            h1 {
+                font-size: 2em;
+            }
+        }
+
+        .section {
+            background: linear-gradient(135deg, var(--card-bg) 0%, rgba(26, 20, 41, 0.8) 100%);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .section h2 {
+            color: var(--secondary);
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+        }
+
+        .reading-modes {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .reading-modes {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .mode-btn {
+            padding: 15px;
+            border: 2px solid var(--border);
+            background: rgba(147, 51, 234, 0.1);
+            color: var(--text-light);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-btn:hover {
+            border-color: var(--secondary);
+            background: rgba(212, 175, 55, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2);
+        }
+
+        .mode-btn.active {
+            border-color: var(--secondary);
+            background: rgba(212, 175, 55, 0.2);
+            color: var(--secondary);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, #7e22ce 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(147, 51, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(147, 51, 234, 0.5);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--secondary);
+            border: 2px solid var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(212, 175, 55, 0.1);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2);
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.85em;
+        }
+
+        .card-spread {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 30px 0;
+            min-height: 250px;
+            align-items: center;
+        }
+
+        .tarot-card {
+            width: 120px;
+            height: 180px;
+            background: linear-gradient(135deg, #2d1b4e 0%, #1a0f2e 100%);
+            border: 3px solid var(--secondary);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tarot-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .tarot-card:hover::before {
+            left: 100%;
+        }
+
+        .tarot-card.flipped {
+            animation: flip 0.6s ease forwards;
+        }
+
+        @keyframes flip {
+            0% { transform: rotateY(0deg); }
+            50% { transform: rotateY(90deg); }
+            100% { transform: rotateY(0deg); }
+        }
+
+        .tarot-card.selected {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.6);
+        }
+
+        .card-number {
+            font-size: 0.8em;
+            color: var(--text-muted);
+            position: absolute;
+            top: 5px;
+            right: 8px;
+        }
+
+        .card-emoji {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        .card-name {
+            font-size: 0.85em;
+            color: var(--secondary);
+            font-weight: bold;
+            text-align: center;
+            padding: 0 5px;
+        }
+
+        .card-reversed {
+            opacity: 0.6;
+            filter: brightness(0.8);
+        }
+
+        .reversed-label {
+            font-size: 0.65em;
+            color: var(--warning);
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .reading-layout {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .reading-layout.active {
+            display: block;
+        }
+
+        .celtic-cross {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            max-width: 500px;
+            margin: 30px auto;
+        }
+
+        .celtic-cross .tarot-card {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 2/3;
+        }
+
+        .celtic-cross .position-1 {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        .celtic-cross .position-2 {
+            grid-column: 2;
+            grid-row: 2;
+            position: relative;
+            z-index: 2;
+            transform: rotate(90deg);
+        }
+
+        .celtic-cross .position-3 {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        .celtic-cross .position-4 {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        .celtic-cross .position-5 {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        .celtic-cross .position-6 {
+            grid-column: 2;
+            grid-row: 3;
+        }
+
+        .celtic-cross .position-7 {
+            grid-column: 4;
+            grid-row: 1;
+        }
+
+        .celtic-cross .position-8 {
+            grid-column: 4;
+            grid-row: 2;
+        }
+
+        .celtic-cross .position-9 {
+            grid-column: 4;
+            grid-row: 3;
+        }
+
+        .celtic-cross .position-10 {
+            grid-column: 4;
+            grid-row: 4;
+        }
+
+        .reading-interpretation {
+            background: rgba(147, 51, 234, 0.05);
+            border-left: 4px solid var(--secondary);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .interpretation-item {
+            margin-bottom: 20px;
+        }
+
+        .interpretation-item strong {
+            color: var(--secondary);
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .interpretation-item p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        .card-library {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .card-entry {
+            background: rgba(147, 51, 234, 0.05);
+            border: 1px solid var(--border);
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .card-entry:hover {
+            border-color: var(--secondary);
+            background: rgba(212, 175, 55, 0.05);
+        }
+
+        .card-entry-name {
+            color: var(--secondary);
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-entry-meaning {
+            color: var(--text-muted);
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .history-item {
+            background: rgba(147, 51, 234, 0.05);
+            border: 1px solid var(--border);
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .history-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .history-item-type {
+            color: var(--secondary);
+            font-weight: bold;
+        }
+
+        .history-item-date {
+            color: var(--text-muted);
+            font-size: 0.85em;
+        }
+
+        .history-item-cards {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .history-card-mini {
+            width: 40px;
+            height: 60px;
+            background: rgba(147, 51, 234, 0.2);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7em;
+            text-align: center;
+            color: var(--text-muted);
+            padding: 3px;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--secondary);
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+        }
+
+        .icon-btn:hover {
+            color: #ffd700;
+            transform: scale(1.2);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border: 2px solid var(--secondary);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: var(--secondary);
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            transform: rotate(90deg);
+        }
+
+        .upgrade-badge {
+            display: inline-block;
+            background: var(--warning);
+            color: #000;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.7em;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            background: rgba(147, 51, 234, 0.1);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-light);
+            margin-bottom: 15px;
+            font-size: 1em;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 16px;
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--text-light);
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+
+        .tab-btn.active {
+            background: rgba(212, 175, 55, 0.2);
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border);
+            border-top-color: var(--secondary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .reading-cards-display {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .reading-cards-display .tarot-card {
+            width: 90px;
+            height: 135px;
+            font-size: 0.8em;
+        }
+
+        .card-meanings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .meaning-card {
+            background: rgba(147, 51, 234, 0.05);
+            border: 1px solid var(--border);
+            padding: 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .meaning-card:hover {
+            border-color: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        .meaning-card h4 {
+            color: var(--secondary);
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .meaning-card p {
+            color: var(--text-muted);
+            font-size: 0.85em;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✨ Mystic Tarot ✨</h1>
+            <p class="tagline">AI-Powered Tarot Readings for Modern Seekers</p>
+            <div class="usage-stats">
+                <div class="stat">
+                    <span>Readings Today:</span>
+                    <span class="stat-value" id="readingsToday">0</span>
+                    <span>/3</span>
+                </div>
+                <div class="stat">
+                    <span>Total Readings:</span>
+                    <span class="stat-value" id="totalReadings">0</span>
+                </div>
+                <div class="stat">
+                    <span>Status:</span>
+                    <span class="stat-value" id="userStatus">Free</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-grid">
+            <!-- LEFT: Reading Interface -->
+            <div class="section">
+                <h2>🔮 Get Your Reading</h2>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 10px; color: var(--text-muted); font-weight: 600;">
+                        Choose Reading Type:
+                    </label>
+                    <div class="reading-modes">
+                        <button class="mode-btn active" data-mode="single">Single Card</button>
+                        <button class="mode-btn" data-mode="three">3-Card</button>
+                        <button class="mode-btn" data-mode="celtic">Celtic Cross</button>
+                    </div>
+                </div>
+
+                <div class="card-spread" id="cardSpread">
+                    <div class="tarot-card" style="cursor: pointer; border: 2px dashed var(--secondary);">
+                        <div class="card-emoji">🎴</div>
+                        <div class="card-name">Click to<br>Draw</div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin: 20px 0;">
+                    <button class="btn btn-primary" id="drawBtn">Draw Cards</button>
+                    <button class="btn btn-secondary btn-small" id="resetBtn" style="margin-left: 10px;">Reset</button>
+                </div>
+
+                <div class="reading-interpretation" id="interpretation" style="display: none;">
+                    <!-- Interpretation fills here -->
+                </div>
+
+                <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                    <button class="btn btn-secondary btn-small" id="saveReadingBtn" style="display: none;">💾 Save Reading</button>
+                    <button class="btn btn-secondary btn-small" id="exportBtn" style="display: none;">📥 Export</button>
+                </div>
+            </div>
+
+            <!-- RIGHT: History & Stats -->
+            <div class="section">
+                <h2>📚 Reading History</h2>
+                
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="history">Recent Readings</button>
+                    <button class="tab-btn" data-tab="library">Card Library</button>
+                </div>
+
+                <div id="history" class="tab-content active">
+                    <div id="historyList" class="card-library"></div>
+                    <div id="historyEmpty" class="empty-state">
+                        <div class="empty-state-icon">🔮</div>
+                        <p>No readings yet. Draw your first card to begin!</p>
+                    </div>
+                </div>
+
+                <div id="library" class="tab-content">
+                    <input type="text" class="search-box" id="cardSearch" placeholder="Search cards...">
+                    <div id="libraryList" class="card-library"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Section -->
+        <div class="section">
+            <h2>📊 Your Tarot Journey</h2>
+            <div id="stats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                <div style="background: rgba(147, 51, 234, 0.1); padding: 15px; border-radius: 8px; border-left: 4px solid var(--secondary);">
+                    <div style="color: var(--text-muted); font-size: 0.9em; margin-bottom: 5px;">Most Common Card</div>
+                    <div id="mostCommonCard" style="color: var(--secondary); font-weight: bold; font-size: 1.2em;">—</div>
+                </div>
+                <div style="background: rgba(147, 51, 234, 0.1); padding: 15px; border-radius: 8px; border-left: 4px solid var(--secondary);">
+                    <div style="color: var(--text-muted); font-size: 0.9em; margin-bottom: 5px;">Favorite Suit</div>
+                    <div id="favoriteSuit" style="color: var(--secondary); font-weight: bold; font-size: 1.2em;">—</div>
+                </div>
+                <div style="background: rgba(147, 51, 234, 0.1); padding: 15px; border-radius: 8px; border-left: 4px solid var(--secondary);">
+                    <div style="color: var(--text-muted); font-size: 0.9em; margin-bottom: 5px;">Reversed Cards Ratio</div>
+                    <div id="reversedRatio" style="color: var(--secondary); font-weight: bold; font-size: 1.2em;">—</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upgrade Modal -->
+    <div id="upgradeModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="document.getElementById('upgradeModal').classList.remove('active');">×</button>
+            <h2 style="color: var(--secondary); margin-bottom: 20px; text-align: center;">✨ Upgrade to Premium</h2>
+            <div style="background: rgba(147, 51, 234, 0.1); padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--secondary);">
+                <p style="color: var(--text-light); margin-bottom: 15px;">You've used your 3 free readings today.</p>
+                <div style="display: grid; gap: 15px;">
+                    <div>
+                        <strong style="color: var(--secondary);">Free Plan</strong>
+                        <ul style="color: var(--text-muted); font-size: 0.9em; margin-top: 8px; margin-left: 20px;">
+                            <li>3 readings per day</li>
+                            <li>Single & 3-Card spreads</li>
+                            <li>Basic card library</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <strong style="color: var(--secondary);">Premium Plan</strong>
+                        <ul style="color: var(--text-light); font-size: 0.9em; margin-top: 8px; margin-left: 20px;">
+                            <li>✓ Unlimited readings</li>
+                            <li>✓ Celtic Cross spreads</li>
+                            <li>✓ Advanced AI interpretations</li>
+                            <li>✓ Priority support</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-primary" style="width: 100%; margin-bottom: 10px;" onclick="handleUpgrade();">Upgrade Now - $9.99/mo</button>
+            <button class="btn btn-secondary" style="width: 100%;" onclick="document.getElementById('upgradeModal').classList.remove('active');">Continue with Free</button>
+        </div>
+    </div>
+
+    <script>
+        // ============ TAROT DECK ============
+        const MAJOR_ARCANA = [
+            { id: 0, name: 'The Fool', emoji: '🤡', meaning: 'New beginnings, spontaneity, innocence. Taking a leap of faith.' },
+            { id: 1, name: 'The Magician', emoji: '🎩', meaning: 'Manifestation, resourcefulness, power. You have the tools you need.' },
+            { id: 2, name: 'The High Priestess', emoji: '👑', meaning: 'Intuition, sacred knowledge, divine feminine. Trust your inner wisdom.' },
+            { id: 3, name: 'The Empress', emoji: '👸', meaning: 'Femininity, beauty, abundance, nurturing. Creativity and growth.' },
+            { id: 4, name: 'The Emperor', emoji: '👨‍💼', meaning: 'Authority, structure, power. Leadership and discipline.' },
+            { id: 5, name: 'The Hierophant', emoji: '⛪', meaning: 'Tradition, wisdom, spiritual teaching. Following convention.' },
+            { id: 6, name: 'The Lovers', emoji: '💕', meaning: 'Love, harmony, relationships, choices. Deep connection.' },
+            { id: 7, name: 'The Chariot', emoji: '🏎️', meaning: 'Willpower, control, determination, victory. Moving forward.' },
+            { id: 8, name: 'Strength', emoji: '🦁', meaning: 'Inner strength, courage, compassion. Gentleness and power combined.' },
+            { id: 9, name: 'The Hermit', emoji: '🧙', meaning: 'Soul-searching, introspection, inner guidance. Seeking truth.' },
+            { id: 10, name: 'Wheel of Fortune', emoji: '🎡', meaning: 'Good luck, destiny, cycles, turning point. Fate in action.' },
+            { id: 11, name: 'Justice', emoji: '⚖️', meaning: 'Justice, fairness, truth, cause and effect. Accountability.' },
+            { id: 12, name: 'The Hanged Man', emoji: '🪡', meaning: 'Pause, surrender, new perspective. Letting go.' },
+            { id: 13, name: 'Death', emoji: '💀', meaning: 'Transformation, endings, new beginnings. Profound change.' },
+            { id: 14, name: 'Temperance', emoji: '⚗️', meaning: 'Balance, moderation, patience, harmony. Finding equilibrium.' },
+            { id: 15, name: 'The Devil', emoji: '😈', meaning: 'Bondage, shadow self, attachment. Recognizing limitations.' },
+            { id: 16, name: 'The Tower', emoji: '🏚️', meaning: 'Upheaval, chaos, revelation, awakening. Breaking down old structures.' },
+            { id: 17, name: 'The Star', emoji: '⭐', meaning: 'Hope, faith, inspiration, spiritual guidance. Renewed purpose.' },
+            { id: 18, name: 'The Moon', emoji: '🌙', meaning: 'Illusion, intuition, fear, subconscious. Mystery and dreams.' },
+            { id: 19, name: 'The Sun', emoji: '☀️', meaning: 'Success, joy, vitality, warmth. Positivity and clarity.' },
+            { id: 20, name: 'Judgement', emoji: '📯', meaning: 'Resurrection, reckoning, awakening. Important decisions.' },
+            { id: 21, name: 'The World', emoji: '🌍', meaning: 'Completion, wholeness, fulfillment. End of a cycle.' }
+        ];
+
+        const MINOR_ARCANA = {
+            cups: [
+                { name: 'Ace of Cups', emoji: '🏆', meaning: 'New emotional beginning, love, intuition' },
+                { name: 'Two of Cups', emoji: '💏', meaning: 'Partnership, mutual attraction, intimacy' },
+                { name: 'Three of Cups', emoji: '🎉', meaning: 'Celebration, community, joy, gathering' },
+                { name: 'Four of Cups', emoji: '😔', meaning: 'Apathy, contemplation, reevaluation' },
+                { name: 'Five of Cups', emoji: '😢', meaning: 'Loss, regret, grief, sorrow' },
+                { name: 'Six of Cups', emoji: '🎁', meaning: 'Innocence, harmony, memory, reunion' },
+                { name: 'Seven of Cups', emoji: '🌈', meaning: 'Illusion, wish fulfillment, choices' },
+                { name: 'Eight of Cups', emoji: '🚶', meaning: 'Abandonment, escape, wandering' },
+                { name: 'Nine of Cups', emoji: '😊', meaning: 'Wishes fulfilled, satisfaction, contentment' },
+                { name: 'Ten of Cups', emoji: '👨‍👩‍👧‍👦', meaning: 'Harmony, happiness, completion, legacy' },
+                { name: 'Page of Cups', emoji: '👦', meaning: 'Creativity, curiosity, sensitivity' },
+                { name: 'Knight of Cups', emoji: '🐴', meaning: 'Romance, grace, enthusiasm, idealism' },
+                { name: 'Queen of Cups', emoji: '👸', meaning: 'Compassion, intuition, calm, nurturing' },
+                { name: 'King of Cups', emoji: '🤴', meaning: 'Emotional balance, control, composure' }
+            ],
+            wands: [
+                { name: 'Ace of Wands', emoji: '🔥', meaning: 'Inspiration, new opportunity, growth' },
+                { name: 'Two of Wands', emoji: '🌍', meaning: 'Planning, decisions, leaving home' },
+                { name: 'Three of Wands', emoji: '🚀', meaning: 'Foresight, expansion, exploration' },
+                { name: 'Four of Wands', emoji: '🎪', meaning: 'Celebration, joy, harmony, unity' },
+                { name: 'Five of Wands', emoji: '⚔️', meaning: 'Conflict, competition, tension' },
+                { name: 'Six of Wands', emoji: '🏅', meaning: 'Victory, praise, recognition, success' },
+                { name: 'Seven of Wands', emoji: '🛡️', meaning: 'Struggle, perseverance, confidence' },
+                { name: 'Eight of Wands', emoji: '💨', meaning: 'Speed, action, progress, acceleration' },
+                { name: 'Nine of Wands', emoji: '🏚️', meaning: 'Resilience, courage, strength' },
+                { name: 'Ten of Wands', emoji: '📦', meaning: 'Burden, responsibility, completion' },
+                { name: 'Page of Wands', emoji: '👶', meaning: 'Curiosity, impatience, free spirit' },
+                { name: 'Knight of Wands', emoji: '🐴', meaning: 'Passion, adventure, impulsiveness' },
+                { name: 'Queen of Wands', emoji: '👸', meaning: 'Charisma, determination, independence' },
+                { name: 'King of Wands', emoji: '🤴', meaning: 'Energy, passion, leadership, vision' }
+            ],
+            swords: [
+                { name: 'Ace of Swords', emoji: '⚔️', meaning: 'Clarity, truth, breakthrough, new ideas' },
+                { name: 'Two of Swords', emoji: '⚖️', meaning: 'Stalemate, difficult choice, balance' },
+                { name: 'Three of Swords', emoji: '💔', meaning: 'Heartbreak, emotional pain, sorrow' },
+                { name: 'Four of Swords', emoji: '😴', meaning: 'Rest, respite, meditation, pause' },
+                { name: 'Five of Swords', emoji: '😤', meaning: 'Conflict, defeat, loss of integrity' },
+                { name: 'Six of Swords', emoji: '⛵', meaning: 'Transition, moving forward, journey' },
+                { name: 'Seven of Swords', emoji: '🤐', meaning: 'Deception, betrayal, cunning' },
+                { name: 'Eight of Swords', emoji: '🪢', meaning: 'Restriction, helplessness, confusion' },
+                { name: 'Nine of Swords', emoji: '😰', meaning: 'Anxiety, worry, nightmares, despair' },
+                { name: 'Ten of Swords', emoji: '💀', meaning: 'Ending, defeat, dramatic conclusion' },
+                { name: 'Page of Swords', emoji: '👦', meaning: 'Curiosity, intellect, communication' },
+                { name: 'Knight of Swords', emoji: '🐴', meaning: 'Action, impulsiveness, defensive' },
+                { name: 'Queen of Swords', emoji: '👸', meaning: 'Logic, perception, intellectual power' },
+                { name: 'King of Swords', emoji: '🤴', meaning: 'Authority, clarity, command' }
+            ],
+            pentacles: [
+                { name: 'Ace of Pentacles', emoji: '💰', meaning: 'New financial opportunity, abundance' },
+                { name: 'Two of Pentacles', emoji: '🤹', meaning: 'Balance, adaptability, juggling' },
+                { name: 'Three of Pentacles', emoji: '🏗️', meaning: 'Teamwork, collaboration, learning' },
+                { name: 'Four of Pentacles', emoji: '🏦', meaning: 'Holding on, conserving, hoarding' },
+                { name: 'Five of Pentacles', emoji: '❄️', meaning: 'Hardship, poverty, being left out' },
+                { name: 'Six of Pentacles', emoji: '🎁', meaning: 'Generosity, charity, sharing success' },
+                { name: 'Seven of Pentacles', emoji: '🌱', meaning: 'Investment, growth, long-term view' },
+                { name: 'Eight of Pentacles', emoji: '🎓', meaning: 'Apprenticeship, skill, focus' },
+                { name: 'Nine of Pentacles', emoji: '💎', meaning: 'Luxury, abundance, independence' },
+                { name: 'Ten of Pentacles', emoji: '👑', meaning: 'Wealth, legacy, family, security' },
+                { name: 'Page of Pentacles', emoji: '📚', meaning: 'Learning, potential, ambition' },
+                { name: 'Knight of Pentacles', emoji: '🐴', meaning: 'Dedication, responsibility, routine' },
+                { name: 'Queen of Pentacles', emoji: '👸', meaning: 'Nurturing, practical, abundance' },
+                { name: 'King of Pentacles', emoji: '🤴', meaning: 'Wealth, success, leadership, stability' }
+            ]
+        };
+
+        const CELTIC_CROSS_POSITIONS = [
+            { num: 1, name: 'Present / Self', description: 'Current situation and state of mind' },
+            { num: 2, name: 'Challenge', description: 'Obstacles or challenges you face' },
+            { num: 3, name: 'Past', description: 'Influences from your past' },
+            { num: 4, name: 'Future', description: 'What will manifest in the near future' },
+            { num: 5, name: 'Above (Conscious)', description: 'What you are consciously aware of' },
+            { num: 6, name: 'Below (Subconscious)', description: 'Hidden forces and subconscious influences' },
+            { num: 7, name: 'Self Perception', description: 'How you see yourself' },
+            { num: 8, name: 'External Influence', description: 'Outside influences affecting you' },
+            { num: 9, name: 'Hopes & Fears', description: 'Your deepest hopes and fears' },
+            { num: 10, name: 'Outcome', description: 'The likely outcome or resolution' }
+        ];
+
+        // ============ STATE ============
+        let state = {
+            currentMode: 'single',
+            drawnCards: [],
+            currentReading: null,
+            readings: JSON.parse(localStorage.getItem('trotReadings')) || [],
+            isPremium: localStorage.getItem('trotPremium') === 'true',
+            readingsToday: parseInt(localStorage.getItem('trotReadingsToday')) || 0,
+            lastReadingDate: localStorage.getItem('trotLastReadingDate') || new Date().toDateString()
+        };
+
+        // ============ INITIALIZE ============
+        function init() {
+            checkDailyReset();
+            renderAllCards();
+            updateStats();
+            attachEventListeners();
+            renderHistory();
+        }
+
+        function checkDailyReset() {
+            const today = new Date().toDateString();
+            if (state.lastReadingDate !== today) {
+                state.readingsToday = 0;
+                state.lastReadingDate = today;
+                localStorage.setItem('trotLastReadingDate', today);
+            }
+        }
+
+        function attachEventListeners() {
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    state.currentMode = e.target.dataset.mode;
+                    resetReading();
+                });
+            });
+
+            document.getElementById('drawBtn').addEventListener('click', drawCards);
+            document.getElementById('resetBtn').addEventListener('click', resetReading);
+            document.getElementById('saveReadingBtn').addEventListener('click', saveReading);
+            document.getElementById('exportBtn').addEventListener('click', exportReading);
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    e.target.classList.add('active');
+                    document.getElementById(e.target.dataset.tab).classList.add('active');
+                });
+            });
+
+            document.getElementById('cardSearch').addEventListener('input', (e) => {
+                searchCards(e.target.value);
+            });
+        }
+
+        // ============ DECK FUNCTIONS ============
+        function getFullDeck() {
+            const deck = [...MAJOR_ARCANA];
+            Object.values(MINOR_ARCANA).forEach(suit => deck.push(...suit));
+            return deck;
+        }
+
+        function getRandomCard() {
+            const deck = getFullDeck();
+            const card = deck[Math.floor(Math.random() * deck.length)];
+            const reversed = Math.random() > 0.5;
+            return { ...card, reversed };
+        }
+
+        function drawCards() {
+            checkDailyReset();
+
+            if (!state.isPremium && state.readingsToday >= 3) {
+                document.getElementById('upgradeModal').classList.add('active');
+                return;
+            }
+
+            state.drawnCards = [];
+            const numCards = state.currentMode === 'single' ? 1 : state.currentMode === 'three' ? 3 : 10;
+
+            for (let i = 0; i < numCards; i++) {
+                state.drawnCards.push(getRandomCard());
+            }
+
+            state.readingsToday++;
+            state.isPremium || localStorage.setItem('trotReadingsToday', state.readingsToday);
+
+            renderCards();
+            generateInterpretation();
+            updateStats();
+
+            document.getElementById('saveReadingBtn').style.display = 'inline-block';
+            document.getElementById('exportBtn').style.display = 'inline-block';
+        }
+
+        function renderCards() {
+            const spread = document.getElementById('cardSpread');
+            spread.innerHTML = '';
+
+            if (state.currentMode === 'celtic') {
+                spread.className = 'celtic-cross';
+                state.drawnCards.forEach((card, idx) => {
+                    const cardEl = createCardElement(card, idx + 1);
+                    cardEl.classList.add(`position-${idx + 1}`);
+                    cardEl.classList.add('flipped');
+                    spread.appendChild(cardEl);
+                });
+            } else {
+                spread.className = 'card-spread';
+                state.drawnCards.forEach((card, idx) => {
+                    const cardEl = createCardElement(card, idx + 1);
+                    cardEl.classList.add('flipped');
+                    spread.appendChild(cardEl);
+                });
+            }
+        }
+
+        function createCardElement(card, position) {
+            const el = document.createElement('div');
+            el.className = 'tarot-card' + (card.reversed ? ' card-reversed' : '');
+            el.innerHTML = `
+                <div class="card-number">#${card.id}</div>
+                <div class="card-emoji">${card.emoji}</div>
+                <div class="card-name">${card.name}</div>
+                ${card.reversed ? '<div class="reversed-label">Reversed</div>' : ''}
+            `;
+            return el;
+        }
+
+        function renderAllCards() {
+            const library = document.getElementById('libraryList');
+            const fullDeck = getFullDeck();
+            
+            library.innerHTML = fullDeck.map(card => `
+                <div class="card-entry">
+                    <div class="card-entry-name">
+                        <span>${card.emoji}</span>
+                        <span>${card.name}</span>
+                    </div>
+                    <div class="card-entry-meaning">${card.meaning}</div>
+                </div>
+            `).join('');
+        }
+
+        function searchCards(query) {
+            const library = document.getElementById('libraryList');
+            const fullDeck = getFullDeck();
+            const filtered = fullDeck.filter(card => 
+                card.name.toLowerCase().includes(query.toLowerCase()) ||
+                card.meaning.toLowerCase().includes(query.toLowerCase())
+            );
+
+            if (filtered.length === 0) {
+                library.innerHTML = '<div class="empty-state"><p>No cards found matching your search.</p></div>';
+                return;
+            }
+
+            library.innerHTML = filtered.map(card => `
+                <div class="card-entry">
+                    <div class="card-entry-name">
+                        <span>${card.emoji}</span>
+                        <span>${card.name}</span>
+                    </div>
+                    <div class="card-entry-meaning">${card.meaning}</div>
+                </div>
+            `).join('');
+        }
+
+        // ============ INTERPRETATION ============
+        function generateInterpretation() {
+            const interpretation = document.getElementById('interpretation');
+            const interDiv = document.createElement('div');
+
+            if (state.currentMode === 'single') {
+                const card = state.drawnCards[0];
+                interDiv.innerHTML = `
+                    <div class="interpretation-item">
+                        <strong>${card.emoji} ${card.name}${card.reversed ? ' (Reversed)' : ''}</strong>
+                        <p>${generateAIInterpretation(card, state.currentMode)}</p>
+                    </div>
+                `;
+            } else if (state.currentMode === 'three') {
+                interDiv.innerHTML = `
+                    <div class="interpretation-item">
+                        <strong>Past</strong>
+                        <p>${generateAIInterpretation(state.drawnCards[0], 'past')}</p>
+                    </div>
+                    <div class="interpretation-item">
+                        <strong>Present</strong>
+                        <p>${generateAIInterpretation(state.drawnCards[1], 'present')}</p>
+                    </div>
+                    <div class="interpretation-item">
+                        <strong>Future</strong>
+                        <p>${generateAIInterpretation(state.drawnCards[2], 'future')}</p>
+                    </div>
+                `;
+            } else if (state.currentMode === 'celtic') {
+                interDiv.innerHTML = state.drawnCards.map((card, idx) => `
+                    <div class="interpretation-item">
+                        <strong>${CELTIC_CROSS_POSITIONS[idx].name}</strong>
+                        <p>${generateAIInterpretation(card, CELTIC_CROSS_POSITIONS[idx].name)}</p>
+                    </div>
+                `).join('');
+            }
+
+            interpretation.innerHTML = interDiv.innerHTML;
+            interpretation.style.display = 'block';
+
+            state.currentReading = {
+                mode: state.currentMode,
+                cards: state.drawnCards,
+                interpretation: interDiv.innerHTML,
+                timestamp: new Date()
+            };
+        }
+
+        function generateAIInterpretation(card, context) {
+            const reversedSuffix = card.reversed ? ' This reversed card suggests internal challenges or blocked energy around this aspect.' : '';
+            const contextualMessages = {
+                'single': `${card.meaning}${reversedSuffix}`,
+                'past': `This past influence shaped who you are today. ${card.meaning}${reversedSuffix}`,
+                'present': `Your current situation embodies this energy. ${card.meaning}${reversedSuffix}`,
+                'future': `This energy will soon manifest in your life. ${card.meaning}${reversedSuffix}`,
+                'Past': `This past influence shaped who you are today. ${card.meaning}${reversedSuffix}`,
+                'Present / Self': `You are currently embodying this energy. ${card.meaning}${reversedSuffix}`,
+                'Challenge': `This is the main obstacle you're facing. ${card.meaning}${reversedSuffix}`,
+                'Future': `This will soon manifest. ${card.meaning}${reversedSuffix}`,
+                'Above (Conscious)': `This is what you're consciously aware of. ${card.meaning}${reversedSuffix}`,
+                'Below (Subconscious)': `Hidden forces are at play here. ${card.meaning}${reversedSuffix}`,
+                'Self Perception': `This reflects your self-image. ${card.meaning}${reversedSuffix}`,
+                'External Influence': `Outside forces are affecting this. ${card.meaning}${reversedSuffix}`,
+                'Hopes & Fears': `Your deepest hopes and fears converge here. ${card.meaning}${reversedSuffix}`,
+                'Outcome': `This is where things are heading. ${card.meaning}${reversedSuffix}`
+            };
+
+            return contextualMessages[context] || card.meaning + reversedSuffix;
+        }
+
+        // ============ HISTORY & PERSISTENCE ============
+        function saveReading() {
+            if (!state.currentReading) return;
+
+            const reading = {
+                id: Date.now(),
+                mode: state.currentReading.mode,
+                cards: state.currentReading.cards,
+                interpretation: state.currentReading.interpretation,
+                timestamp: state.currentReading.timestamp
+            };
+
+            state.readings.unshift(reading);
+            localStorage.setItem('trotReadings', JSON.stringify(state.readings));
+            renderHistory();
+            alert('✨ Reading saved to your history!');
+        }
+
+        function renderHistory() {
+            const historyList = document.getElementById('historyList');
+            const historyEmpty = document.getElementById('historyEmpty');
+
+            if (state.readings.length === 0) {
+                historyList.innerHTML = '';
+                historyEmpty.style.display = 'block';
+                return;
+            }
+
+            historyEmpty.style.display = 'none';
+            historyList.innerHTML = state.readings.slice(0, 10).map(reading => {
+                const date = new Date(reading.timestamp);
+                const modeLabel = { single: 'Single Card', three: '3-Card', celtic: 'Celtic Cross' }[reading.mode];
+                return `
+                    <div class="history-item">
+                        <div class="history-item-header">
+                            <span class="history-item-type">${modeLabel}</span>
+                            <span class="history-item-date">${date.toLocaleDateString()} ${date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                        </div>
+                        <div class="history-item-cards">
+                            ${reading.cards.slice(0, 5).map(card => `
+                                <div class="history-card-mini" title="${card.name}">
+                                    ${card.emoji}
+                                </div>
+                            `).join('')}
+                            ${reading.cards.length > 5 ? `<div class="history-card-mini">+${reading.cards.length - 5}</div>` : ''}
+                        </div>
+                        <div class="history-actions">
+                            <button class="icon-btn" onclick="viewReading(${reading.id})" title="View Full Reading">👁️</button>
+                            <button class="icon-btn" onclick="deleteReading(${reading.id})" title="Delete">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteReading(id) {
+            if (confirm('Delete this reading?')) {
+                state.readings = state.readings.filter(r => r.id !== id);
+                localStorage.setItem('trotReadings', JSON.stringify(state.readings));
+                renderHistory();
+            }
+        }
+
+        function viewReading(id) {
+            const reading = state.readings.find(r => r.id === id);
+            if (reading) {
+                state.currentReading = reading;
+                document.getElementById('interpretation').innerHTML = reading.interpretation;
+                document.getElementById('interpretation').style.display = 'block';
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function exportReading() {
+            if (!state.currentReading) return;
+
+            const cardNames = state.currentReading.cards.map(c => `${c.emoji} ${c.name}${c.reversed ? ' (R)' : ''}`).join(', ');
+            const content = `
+MYSTIC TAROT READING EXPORT
+===========================
+
+Reading Type: ${state.currentReading.mode === 'single' ? 'Single Card' : state.currentReading.mode === 'three' ? '3-Card Spread' : 'Celtic Cross'}
+Date: ${new Date(state.currentReading.timestamp).toLocaleString()}
+Cards Drawn: ${cardNames}
+
+INTERPRETATION:
+${document.getElementById('interpretation').innerText}
+
+Generated by Mystic Tarot ✨
+            `;
+
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tarot-reading-${Date.now()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // ============ STATS ============
+        function updateStats() {
+            document.getElementById('readingsToday').textContent = state.readingsToday;
+            document.getElementById('totalReadings').textContent = state.readings.length;
+            document.getElementById('userStatus').textContent = state.isPremium ? 'Premium ✨' : 'Free';
+
+            // Calculate stats
+            const allCards = state.readings.flatMap(r => r.cards);
+            if (allCards.length > 0) {
+                const cardCounts = {};
+                const suitCounts = { cups: 0, wands: 0, swords: 0, pentacles: 0, major: 0 };
+                let reversedCount = 0;
+
+                allCards.forEach(card => {
+                    cardCounts[card.name] = (cardCounts[card.name] || 0) + 1;
+                    if (card.reversed) reversedCount++;
+
+                    if (card.id < 22) suitCounts.major++;
+                    else if (card.name.includes('Cups')) suitCounts.cups++;
+                    else if (card.name.includes('Wands')) suitCounts.wands++;
+                    else if (card.name.includes('Swords')) suitCounts.swords++;
+                    else if (card.name.includes('Pentacles')) suitCounts.pentacles++;
+                });
+
+                const mostCommon = Object.entries(cardCounts).sort((a, b) => b[1] - a[1])[0];
+                const favoriteSuit = Object.entries(suitCounts).sort((a, b) => b[1] - a[1])[0];
+
+                document.getElementById('mostCommonCard').textContent = mostCommon ? mostCommon[0] : '—';
+                document.getElementById('favoriteSuit').textContent = favoriteSuit ? favoriteSuit[0].charAt(0).toUpperCase() + favoriteSuit[0].slice(1) : '—';
+                document.getElementById('reversedRatio').textContent = `${Math.round(reversedCount / allCards.length * 100)}%`;
+            }
+        }
+
+        function resetReading() {
+            state.drawnCards = [];
+            state.currentReading = null;
+            document.getElementById('cardSpread').innerHTML = '<div class="tarot-card" style="cursor: pointer; border: 2px dashed var(--secondary);"><div class="card-emoji">🎴</div><div class="card-name">Click to<br>Draw</div></div>';
+            document.getElementById('interpretation').style.display = 'none';
+            document.getElementById('saveReadingBtn').style.display = 'none';
+            document.getElementById('exportBtn').style.display = 'none';
+        }
+
+        function handleUpgrade() {
+            alert('In production, this would redirect to Stripe checkout.\n\nFor demo: Upgrade activated!');
+            state.isPremium = true;
+            localStorage.setItem('trotPremium', 'true');
+            state.readingsToday = 0;
+            localStorage.setItem('trotReadingsToday', '0');
+            document.getElementById('upgradeModal').classList.remove('active');
+            updateStats();
+            drawCards();
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
